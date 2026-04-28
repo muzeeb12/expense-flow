@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Smart Expense Manager - Track your daily expenses, monthly budgets, income and savings with beautiful analytics.">
+    <title>ExpenseFlow — Smart Expense Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <span class="logo-text">ExpenseFlow</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="nav-link active" data-page="dashboard" id="nav-dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="daily" id="nav-daily">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Daily Tracker</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="budget" id="nav-budget">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                <span>Budget</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="income" id="nav-income">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                <span>Income</span>
+            </a></li>
+            <li><a href="#" class="nav-link" data-page="savings" id="nav-savings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/><circle cx="14" cy="10" r="1"/></svg>
+                <span>Savings</span>
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <button class="btn-reset" id="btn-reset-all" title="Reset All Data">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>Reset Data</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header" id="mobile-header">
+        <button class="hamburger" id="hamburger">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="logo-icon logo-icon-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <span class="mobile-title">ExpenseFlow</span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content" id="main-content">
+
+        <!-- ===== DASHBOARD PAGE ===== -->
+        <section class="page active" id="page-dashboard">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <p class="page-subtitle" id="dashboard-date"></p>
+            </div>
+
+            <!-- Alert Banner -->
+            <div class="alert-banner hidden" id="alert-banner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                <span id="alert-text"></span>
+                <button class="alert-close" id="alert-close">&times;</button>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+                <div class="summary-card card-income" id="card-total-income">
+                    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                    <div class="card-info">
+                        <span class="card-label">Total Income</span>
+                        <span class="card-value" id="total-income">₹0</span>
+                    </div>
+                </div>
+                <div class="summary-card card-expense" id="card-total-expense">
+                    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg></div>
+                    <div class="card-info">
+                        <span class="card-label">Total Expenses</span>
+                        <span class="card-value" id="total-expenses">₹0</span>
+                    </div>
+                </div>
+                <div class="summary-card card-savings" id="card-total-savings">
+                    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2z"/></svg></div>
+                    <div class="card-info">
+                        <span class="card-label">Total Savings</span>
+                        <span class="card-value" id="total-savings">₹0</span>
+                    </div>
+                </div>
+                <div class="summary-card card-budget" id="card-budget-remaining">
+                    <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+                    <div class="card-info">
+                        <span class="card-label">Budget Left</span>
+                        <span class="card-value" id="budget-remaining">₹0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Progress -->
+            <div class="glass-card budget-progress-card">
+                <h2>Monthly Budget Progress</h2>
+                <div class="progress-container">
+                    <div class="progress-bar" id="budget-progress-bar"><span id="budget-progress-text">0%</span></div>
+                </div>
+                <div class="progress-labels">
+                    <span>Spent: <strong id="budget-spent">₹0</strong></span>
+                    <span>Budget: <strong id="budget-total-display">₹0</strong></span>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="charts-grid">
+                <div class="glass-card chart-card">
+                    <h2>Expense Breakdown</h2>
+                    <div class="chart-container"><canvas id="chart-expenses"></canvas></div>
+                </div>
+                <div class="glass-card chart-card">
+                    <h2>Income vs Expenses</h2>
+                    <div class="chart-container"><canvas id="chart-income-expense"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="glass-card">
+                <h2>Recent Transactions</h2>
+                <div class="transactions-list" id="recent-transactions">
+                    <div class="empty-state"><p>No transactions yet. Start tracking!</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== DAILY TRACKER PAGE ===== -->
+        <section class="page" id="page-daily">
+            <div class="page-header">
+                <h1>Daily Expenditure Tracker</h1>
+                <p class="page-subtitle">Track your everyday spending</p>
+            </div>
+            <div class="two-col-layout">
+                <div class="glass-card form-card">
+                    <h2>Add Expense</h2>
+                    <form id="form-expense">
+                        <div class="form-group">
+                            <label for="expense-title">Title</label>
+                            <input type="text" id="expense-title" placeholder="e.g. Lunch, Uber ride..." required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expense-amount">Amount (₹)</label>
+                                <input type="number" id="expense-amount" placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="expense-category">Category</label>
+                                <select id="expense-category" required>
+                                    <option value="">Select</option>
+                                    <option value="Food">🍔 Food</option>
+                                    <option value="Transport">🚗 Transport</option>
+                                    <option value="Shopping">🛍️ Shopping</option>
+                                    <option value="Bills">💡 Bills</option>
+                                    <option value="Entertainment">🎬 Entertainment</option>
+                                    <option value="Health">🏥 Health</option>
+                                    <option value="Education">📚 Education</option>
+                                    <option value="Other">📦 Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-date">Date</label>
+                            <input type="date" id="expense-date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-add-expense">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Expense
+                        </button>
+                    </form>
+                </div>
+                <div class="glass-card">
+                    <div class="list-header">
+                        <h2>Today's Expenses</h2>
+                        <div class="filter-group">
+                            <input type="date" id="filter-expense-date" class="filter-input">
+                        </div>
+                    </div>
+                    <div class="transactions-list" id="expense-list">
+                        <div class="empty-state"><p>No expenses recorded for today.</p></div>
+                    </div>
+                    <div class="daily-total">
+                        <span>Day Total</span>
+                        <span class="total-amount" id="daily-total-amount">₹0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== BUDGET PAGE ===== -->
+        <section class="page" id="page-budget">
+            <div class="page-header">
+                <h1>Monthly Budget</h1>
+                <p class="page-subtitle">Plan and manage your monthly spending</p>
+            </div>
+            <div class="two-col-layout">
+                <div class="glass-card form-card">
+                    <h2>Set Monthly Budget</h2>
+                    <form id="form-budget">
+                        <div class="form-group">
+                            <label for="budget-amount">Monthly Budget (₹)</label>
+                            <input type="number" id="budget-amount" placeholder="e.g. 50000" min="0" step="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="budget-month">Month</label>
+                            <input type="month" id="budget-month" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alert-threshold">Alert Threshold (%)</label>
+                            <input type="range" id="alert-threshold" min="50" max="100" value="75" class="range-slider">
+                            <div class="range-labels">
+                                <span>50%</span>
+                                <span id="threshold-value">75%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-set-budget">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+                            Set Budget
+                        </button>
+                    </form>
+                </div>
+                <div class="glass-card">
+                    <h2>Budget Overview</h2>
+                    <div class="budget-overview" id="budget-overview">
+                        <div class="budget-ring-container">
+                            <canvas id="chart-budget-ring"></canvas>
+                        </div>
+                        <div class="budget-stats">
+                            <div class="stat-item"><span class="stat-label">Budget</span><span class="stat-value" id="bo-budget">₹0</span></div>
+                            <div class="stat-item"><span class="stat-label">Spent</span><span class="stat-value text-danger" id="bo-spent">₹0</span></div>
+                            <div class="stat-item"><span class="stat-label">Remaining</span><span class="stat-value text-success" id="bo-remaining">₹0</span></div>
+                            <div class="stat-item"><span class="stat-label">Alert At</span><span class="stat-value text-warning" id="bo-alert">75%</span></div>
+                        </div>
+                    </div>
+                    <!-- Category Budget Breakdown -->
+                    <h3 class="mt-2">Category Spending</h3>
+                    <div id="category-budgets" class="category-budgets"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== INCOME PAGE ===== -->
+        <section class="page" id="page-income">
+            <div class="page-header">
+                <h1>Income Tracker</h1>
+                <p class="page-subtitle">Track all your income sources</p>
+            </div>
+            <div class="two-col-layout">
+                <div class="glass-card form-card">
+                    <h2>Add Income</h2>
+                    <form id="form-income">
+                        <div class="form-group">
+                            <label for="income-source">Source</label>
+                            <input type="text" id="income-source" placeholder="e.g. Salary, Freelance..." required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="income-amount">Amount (₹)</label>
+                                <input type="number" id="income-amount" placeholder="0.00" min="0" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="income-category">Type</label>
+                                <select id="income-category" required>
+                                    <option value="">Select</option>
+                                    <option value="Salary">💼 Salary</option>
+                                    <option value="Freelance">💻 Freelance</option>
+                                    <option value="Investment">📈 Investment</option>
+                                    <option value="Business">🏢 Business</option>
+                                    <option value="Gift">🎁 Gift</option>
+                                    <option value="Other">📦 Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="income-date">Date</label>
+                            <input type="date" id="income-date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-add-income">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Income
+                        </button>
+                    </form>
+                </div>
+                <div class="glass-card">
+                    <div class="list-header">
+                        <h2>Income History</h2>
+                    </div>
+                    <div class="transactions-list" id="income-list">
+                        <div class="empty-state"><p>No income recorded yet.</p></div>
+                    </div>
+                    <div class="daily-total income-total">
+                        <span>Total Income</span>
+                        <span class="total-amount" id="income-total-amount">₹0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SAVINGS PAGE ===== -->
+        <section class="page" id="page-savings">
+            <div class="page-header">
+                <h1>Savings Goals</h1>
+                <p class="page-subtitle">Set goals and watch your savings grow</p>
+            </div>
+            <div class="two-col-layout">
+                <div class="glass-card form-card">
+                    <h2>New Savings Goal</h2>
+                    <form id="form-savings">
+                        <div class="form-group">
+                            <label for="savings-title">Goal Name</label>
+                            <input type="text" id="savings-title" placeholder="e.g. Emergency Fund, Vacation..." required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="savings-target">Target (₹)</label>
+                                <input type="number" id="savings-target" placeholder="0.00" min="0" step="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="savings-current">Saved So Far (₹)</label>
+                                <input type="number" id="savings-current" placeholder="0.00" min="0" step="100" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="savings-deadline">Target Date</label>
+                            <input type="date" id="savings-deadline" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-add-savings">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Goal
+                        </button>
+                    </form>
+                </div>
+                <div class="glass-card">
+                    <h2>Your Goals</h2>
+                    <div class="savings-goals-list" id="savings-goals-list">
+                        <div class="empty-state"><p>No savings goals yet. Start saving!</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay hidden" id="confirm-modal">
+        <div class="modal glass-card">
+            <h2 id="confirm-title">Confirm</h2>
+            <p id="confirm-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+                <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
